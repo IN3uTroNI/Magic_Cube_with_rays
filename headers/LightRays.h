@@ -13,8 +13,7 @@ public:
 
     void init();
     // cubeVerts = Cube::vertices (6 floats per vertex, 8 vertices)
-    void draw(Camera& camera, const glm::vec3& lightPos, const glm::mat4& cubeModel,
-              const GLfloat* cubeVerts, float groundY);
+    void draw(Camera& camera, const glm::vec3& lightPos, const glm::mat4& cubeModel, const GLfloat* cubeVerts, float groundY);
     void lightDelete();
 };
 

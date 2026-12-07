@@ -8,7 +8,7 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include "LightRays.h"
-namespace fs = std::filesystem;
+#include "Line.h"
 //------------------------------
 
 #include<iostream>
@@ -22,15 +22,18 @@ namespace fs = std::filesystem;
 
 #include"headers/Colors.h"
 #include"shaderClass.h"
+#include"Line.h"
 #include"VAO.h"
 #include"VBO.h"
 #include"EBO.h"
 
 
+
 const unsigned int width = 800;
 const unsigned int height = 800;
 float speed = 0.5f;
-bool xRot = false, yRot = false, zRot = false;
+bool xRot = false, yRot = false, zRot = false, rays = false;
+bool lineX = false, lineY = false, lineZ = false;
 glm::vec3 lightPos(2.0f, 3.0f, 1.0f);
 
 
@@ -51,16 +54,31 @@ bool DrawPerlinMenu() {
 	// Rotaiton
 	changed |= ImGui::Checkbox("XROT", &xRot);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	ImGui::SameLine();
 	changed |= ImGui::Checkbox("YROT", &yRot);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	ImGui::SameLine();
 	changed |= ImGui::Checkbox("ZROT", &zRot);
 	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+
+	// linile alea colorate de axe
+	changed |= ImGui::Checkbox("LineX Axis", &lineX);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	ImGui::SameLine();
+	changed |= ImGui::Checkbox("LineY Axis", &lineY);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+	ImGui::SameLine();
+	changed |= ImGui::Checkbox("LineZ", &lineZ);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+
+	// the Light
+	changed |= ImGui::Checkbox("Rays for light", &rays);
+	if (ImGui::IsItemDeactivatedAfterEdit()) changed = true;
+
 	ImGui::End();
 
 	return changed;
 }
-
-
 
 
 
@@ -115,6 +133,33 @@ int main()
 	LightRays light;
 	light.init();
 
+	GLfloat lineX_[12] = {
+		-10.0f, 0.02f, 0.0f,
+		-10.0f, -0.02f, 0.0f,
+		10.0f, 0.02f, 0.0f,
+		10.0f, -0.02f, 0.0f
+
+	};
+	Line LineXRay(lineX_, colors::red);
+	LineXRay.LineInit();
+
+	GLfloat lineY_[12] = {
+		-0.02f, 10.0f, 0.0f,
+		-0.02f, -10.0f, 0.0f,
+		0.02f, 10.0f, 0.0f,
+		0.02f,  - 10.0f, 0.0f,
+	};
+	Line LineYRay(lineY_, colors::green);
+	LineYRay.LineInit();
+
+	GLfloat lineZ_[12] = {
+		0.0f, -0.02f, 10.0f,
+		0.0f, -0.02f, -10.0f,
+		0.0f, 0.02f, 10.0f,
+		0.0f, 0.02f, -10.0f
+	};
+	Line LineZRay(lineZ_, colors::blue);
+	LineZRay.LineInit();
 
 
 	// Enables the Depth Buffer
@@ -122,7 +167,7 @@ int main()
 
 	glm::vec3 rotaiton(0, 0, 0);
 
-	bool dirty = true, rays = false;
+	bool dirty = true;
 
 
 	Camera camera(width, height, glm::vec3(0.0f, 0.0f, 2.0f));
@@ -165,10 +210,6 @@ int main()
 			rotaiton = glm::vec3(1.0f, 1.0f, 1.0f);
 		}
 
-		if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-		{
-			rays = !rays;
-		}
 
 
 		cube.getCubeShader().Activate();
@@ -190,6 +231,24 @@ int main()
 		if (rays)
 			light.draw(camera, lightPos, cube.modelMatrix, cube.vertices, -0.5);
 
+		if (lineX) {
+			LineXRay.LineShader.Activate();
+			camera.Matrix(45.0f, 0.1f, 500.0f, LineXRay.LineShader, "camMatrix");
+			LineXRay.drawLine();
+		}
+
+		if (lineY) {
+			LineYRay.LineShader.Activate();
+			camera.Matrix(45.0f, 0.1f, 500.0f, LineYRay.LineShader, "camMatrix");
+			LineYRay.drawLine();
+		}
+
+		if (lineZ) {
+			LineZRay.LineShader.Activate();
+			camera.Matrix(45.0f, 0.1f, 500.0f, LineZRay.LineShader, "camMatrix");
+			LineZRay.drawLine();
+		}
+
 
 		// draw ImGui on top
 		ImGui::Render();
@@ -205,6 +264,9 @@ int main()
 	cube.cubeDelete();
 	ground.GroundDelete();
 	light.lightDelete();
+	LineXRay.LineDelete();
+	LineYRay.LineDelete();
+	LineZRay.LineDelete();
 
 	ImGui_ImplOpenGL3_Shutdown();
 	ImGui_ImplGlfw_Shutdown();

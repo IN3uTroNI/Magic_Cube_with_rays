@@ -27,6 +27,7 @@ add_executable(app
         Camera.cpp
         Ground.cpp
         LightRays.cpp
+        Line.cpp
 )
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/src DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
